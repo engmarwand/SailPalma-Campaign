@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { 
   Anchor, 
   CheckCircle2, 
@@ -163,14 +163,42 @@ const CopyText = ({ text }: { text: string }) => {
   );
 };
 
-const SectionHeading = ({ number, title }: { number: string, title: string }) => (
-  <div className="flex items-center gap-4 mb-8">
-    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-navy text-white font-semibold shadow-md">
-      {number}
+const CollapsibleSection = ({ number, title, children, defaultOpen = false }: { number: string, title: string, children: React.ReactNode, defaultOpen?: boolean }) => {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+  return (
+    <div className="mb-8">
+      <button 
+        onClick={() => setIsOpen(!isOpen)}
+        className="w-full flex items-center justify-between p-6 bg-white rounded-2xl shadow-sm border border-gray-100 hover:border-brand-accent/50 transition-all text-left group"
+      >
+        <div className="flex items-center gap-4 md:gap-6">
+          <div className={`flex h-12 w-12 items-center justify-center rounded-full font-bold text-lg shadow-sm shrink-0 transition-colors ${isOpen ? 'bg-brand-accent text-brand-navy' : 'bg-brand-navy text-white group-hover:bg-brand-blue'}`}>
+            {number}
+          </div>
+          <h2 className="text-2xl md:text-3xl font-serif font-bold text-brand-navy group-hover:text-brand-blue transition-colors">{title}</h2>
+        </div>
+        <div className={`flex items-center justify-center w-10 h-10 rounded-full bg-gray-50 transition-transform duration-300 shrink-0 ${isOpen ? 'rotate-90' : ''}`}>
+          <ChevronRight className="w-6 h-6 text-gray-500" />
+        </div>
+      </button>
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div 
+            initial={{ height: 0, opacity: 0, y: -10 }}
+            animate={{ height: 'auto', opacity: 1, y: 0 }}
+            exit={{ height: 0, opacity: 0, y: -10 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="overflow-hidden"
+          >
+            <div className="pt-6">
+              {children}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
-    <h2 className="text-2xl md:text-3xl font-serif font-bold text-brand-navy">{title}</h2>
-  </div>
-);
+  );
+};
 
 export default function App() {
   const [checkedItems, setCheckedItems] = useState<Set<number>>(new Set());
@@ -253,9 +281,7 @@ export default function App() {
         {activeTab === 'ugc' && (
           <>
         {/* 1. Campaign Overview */}
-        <section>
-          <SectionHeading number="1" title="Campaign Overview" />
-          
+        <CollapsibleSection number="1" title="Campaign Overview" defaultOpen={true}>
           <div className="grid md:grid-cols-2 gap-6 mb-8">
             <motion.div 
               initial={{ opacity: 0, x: -20 }}
@@ -297,11 +323,10 @@ export default function App() {
               </p>
             </div>
           </div>
-        </section>
+        </CollapsibleSection>
 
         {/* 2. Target Audience */}
-        <section>
-          <SectionHeading number="2" title="Target Audience" />
+        <CollapsibleSection number="2" title="Target Audience">
           <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
             <div className="flex items-center gap-3 mb-6 text-brand-blue">
               <Users className="w-6 h-6" />
@@ -318,11 +343,10 @@ export default function App() {
               ))}
             </div>
           </div>
-        </section>
+        </CollapsibleSection>
 
         {/* 3. What to Sell */}
-        <section>
-          <SectionHeading number="3" title="What to Sell (Value Props)" />
+        <CollapsibleSection number="3" title="What to Sell (Value Props)">
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-8">
             <div className="grid grid-cols-1 md:grid-cols-3 bg-brand-navy text-white font-bold p-4">
               <div className="md:col-span-1">Primary Value Prop</div>
@@ -337,11 +361,10 @@ export default function App() {
               ))}
             </div>
           </div>
-        </section>
+        </CollapsibleSection>
 
         {/* 4. Content Angles */}
-        <section>
-          <SectionHeading number="4" title="Content Angles" />
+        <CollapsibleSection number="4" title="Content Angles">
           <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-8 flex items-center justify-center text-amber-800 font-medium text-center">
             ⚡ Rule: Every clip MUST fit exactly one angle. Do not mix angles. Pick one and commit fully.
           </div>
@@ -368,11 +391,10 @@ export default function App() {
               </motion.div>
             ))}
           </div>
-        </section>
+        </CollapsibleSection>
 
         {/* 5. Clip Structure */}
-        <section>
-          <SectionHeading number="5" title="Clip Structure & Timing Map" />
+        <CollapsibleSection number="5" title="Clip Structure & Timing Map">
           
           <div className="bg-brand-navy text-white rounded-2xl p-8 mb-8">
             <p className="text-lg text-center font-medium">
@@ -404,11 +426,10 @@ export default function App() {
               </motion.div>
             ))}
           </div>
-        </section>
+        </CollapsibleSection>
 
         {/* 6. Hook Bank */}
-        <section>
-          <SectionHeading number="6" title="Hook Bank" />
+        <CollapsibleSection number="6" title="Hook Bank">
           
           <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
             <h3 className="font-bold text-brand-navy mb-2">Pro Tip:</h3>
@@ -477,11 +498,10 @@ export default function App() {
               </div>
             </div>
           </div>
-        </section>
+        </CollapsibleSection>
 
         {/* 7. Example Scripts */}
-        <section>
-          <SectionHeading number="7" title="Example Scripts (Scene-by-Scene)" />
+        <CollapsibleSection number="7" title="Example Scripts (Scene-by-Scene)">
           <div className="space-y-8">
             {SCRIPTS.map((script, idx) => (
               <div key={idx} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
@@ -505,11 +525,10 @@ export default function App() {
               </div>
             ))}
           </div>
-        </section>
+        </CollapsibleSection>
 
         {/* 8. Editing Rules */}
-        <section>
-          <SectionHeading number="8" title="Editing Rules — DO & DON'T" />
+        <CollapsibleSection number="8" title="Editing Rules — DO & DON'T">
           <div className="grid md:grid-cols-2 gap-8">
             <div className="bg-green-50/50 border border-green-200 rounded-2xl p-8">
               <h3 className="flex items-center gap-2 text-green-800 font-bold text-xl mb-6">
@@ -555,11 +574,10 @@ export default function App() {
               </ul>
             </div>
           </div>
-        </section>
+        </CollapsibleSection>
 
         {/* 9. Captions & Pinned Comments */}
-        <section>
-          <SectionHeading number="9" title="Captions & Pinned Comments" />
+        <CollapsibleSection number="9" title="Captions & Pinned Comments">
           
           <div className="space-y-6 mb-12">
             {CAPTIONS.map((caption, idx) => (
@@ -587,11 +605,10 @@ export default function App() {
               ))}
             </ul>
           </div>
-        </section>
+        </CollapsibleSection>
 
         {/* 10. Unique Output Rule */}
-        <section>
-          <SectionHeading number="10" title="Unique Output Rule" />
+        <CollapsibleSection number="10" title="Unique Output Rule">
           <div className="bg-brand-navy text-white rounded-2xl p-8 shadow-lg relative overflow-hidden">
             <div className="absolute top-0 right-0 w-64 h-64 bg-brand-accent opacity-10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
             
@@ -613,11 +630,10 @@ export default function App() {
               <div className="flex items-center gap-2"><Circle className="w-2 h-2 fill-brand-accent text-brand-accent" /> Chosen angle (proof vs. ego vs. escape)</div>
             </div>
           </div>
-        </section>
+        </CollapsibleSection>
 
         {/* 11. Pre-Submit Checklist */}
-        <section className="pb-24">
-          <SectionHeading number="11" title="Pre-Submit Checklist" />
+        <CollapsibleSection number="11" title="Pre-Submit Checklist">
           
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="bg-gray-50 border-b border-gray-100 p-6 flex items-center justify-between sticky top-0 z-20">
@@ -665,20 +681,18 @@ export default function App() {
               })}
             </div>
           </div>
-        </section>
+        </CollapsibleSection>
           </>
         )}
 
         {activeTab === 'clipping' && (
           <>
-            {/* 1. UGC Clipping Creators */}
-            <section className="pb-24">
-              <SectionHeading number="1" title="UGC Clipping Creators – SailPalma" />
-              
+            {/* 1. Role & Inputs */}
+            <CollapsibleSection number="1" title="Role & Inputs" defaultOpen={true}>
               <div className="bg-brand-navy text-white rounded-2xl p-8 mb-8 shadow-lg">
                 <h3 className="text-2xl font-serif font-bold mb-4 flex items-center gap-3">
                   <Scissors className="w-6 h-6 text-brand-accent" />
-                  Role & Inputs
+                  Your Mission
                 </h3>
                 <p className="text-gray-300 leading-relaxed mb-6">
                   You will receive a <strong>Google Drive folder</strong> with raw UGC footage: talking clips, lifestyle moments on the yacht, water shots, reaction videos, and B-roll from @officialsailpalma.
@@ -687,7 +701,10 @@ export default function App() {
                   <strong>Your Job:</strong> Turn this into 25–35s vertical UGC clips for TikTok, Reels, and Shorts by editing, adding hooks, subtitles, and CTAs. <em>No new shooting.</em> Use the same timing map (0–2s hook, 2–6s problem, 6–20s proof, 20–28s value, 28–35s CTA).
                 </p>
               </div>
+            </CollapsibleSection>
 
+            {/* 2. Hard Constraints & Workflow */}
+            <CollapsibleSection number="2" title="Hard Constraints & Workflow">
               <div className="grid md:grid-cols-2 gap-8 mb-8">
                 {/* Hard Constraints */}
                 <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
@@ -718,8 +735,10 @@ export default function App() {
                   </ul>
                 </div>
               </div>
+            </CollapsibleSection>
 
-              {/* DO / DON'T for Clippers */}
+            {/* 3. DO / DON'T for Clippers */}
+            <CollapsibleSection number="3" title="Editing Rules — DO & DON'T">
               <div className="grid md:grid-cols-2 gap-8 mb-8">
                 <div className="bg-green-50/50 border border-green-200 rounded-2xl p-8">
                   <h3 className="flex items-center gap-2 text-green-800 font-bold text-xl mb-6">
@@ -745,10 +764,11 @@ export default function App() {
                   </ul>
                 </div>
               </div>
+            </CollapsibleSection>
 
-              {/* Mini-Bank */}
+            {/* 4. Mini-Bank */}
+            <CollapsibleSection number="4" title="Hook & Caption Mini-Bank">
               <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 mb-8">
-                <h3 className="text-xl font-bold text-brand-navy mb-6">Hook & Caption Mini-Bank</h3>
                 <div className="grid md:grid-cols-2 gap-8">
                   <div>
                     <h4 className="font-serif font-bold text-brand-navy mb-4 flex items-center gap-2">
@@ -775,9 +795,11 @@ export default function App() {
                   </div>
                 </div>
               </div>
+            </CollapsibleSection>
 
-              {/* Unique Output Rule for Clippers */}
-              <div className="bg-brand-navy text-white rounded-2xl p-8 shadow-lg relative overflow-hidden">
+            {/* 5. Unique Output Rule for Clippers */}
+            <CollapsibleSection number="5" title="Unique Output Rule">
+              <div className="bg-brand-navy text-white rounded-2xl p-8 shadow-lg relative overflow-hidden mb-24">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-brand-accent opacity-10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
                 
                 <h3 className="text-xl font-bold mb-4 flex items-center gap-3">
@@ -798,7 +820,7 @@ export default function App() {
                   <div className="flex items-center gap-2"><Circle className="w-2 h-2 fill-brand-accent text-brand-accent" /> Chosen angle</div>
                 </div>
               </div>
-            </section>
+            </CollapsibleSection>
           </>
         )}
 
